@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Shipment lookup · 发货进度查询</title><style>
+<title>Shipment lookup</title><style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#667085;--line:#e3e6eb;--navy:#183153;--accent:#0b62d6;--warnbg:#fff7e6;--warn:#8a5a00;--ok:#17663a}
 @media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1a2029;--ink:#e6e9ee;--mute:#98a2b3;--line:#2b3340;--navy:#9db8e8;--accent:#7fb0ff;--warnbg:#3a2c12;--warn:#f0b35a;--ok:#7fd3a0}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Segoe UI","PingFang SC","Helvetica Neue",sans-serif}
@@ -41,7 +41,8 @@ busy:"查询中…",ship:"货物",pi:"PI / Invoice 号",po:"您的 PO 号",dest:
 notrack:"暂时没有运单号。海运、空运或客户指定货代的货物，请向销售了解最新进度。",docs:"清关资料",doc:"文件",view:"查看",save:"下载",opening:"正在打开…",docfail:"文件在这里打不开，请向销售索取。",nodocs:"这里暂时没有，请向销售索取。",
 sales:"对应销售",nosales:"请联系您的宇树销售。",upd:"最近更新",lang:"English",
 note:"本页面由陈小立（Irving Chen，宇树海外销售）个人制作，方便合作伙伴了解发货进度。它不是宇树官方系统，信息仅供参考，数据截至 "+DATE+"。如与销售告知的情况不一致，以销售为准。"}};
-let L=(navigator.language||"en").toLowerCase().startsWith("zh")?"zh":"en",last=null;
+// 对客页面一律英文打开，不随浏览器语言变，也不显示中文按钮。内部要看中文，在网址后加 ?lang=zh。
+const ZH=new URLSearchParams(location.search).get("lang")==="zh";let L=ZH?"zh":"en",last=null;
 const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pick=p=>L==="zh"?p[0]:(p[1]||p[0]);
 function paint(){const t=TXT[L];document.documentElement.lang=L==="zh"?"zh-CN":"en";
@@ -75,5 +76,5 @@ $("out").addEventListener("click",async e=>{const a=e.target.closest("a[data-doc
   const url=URL.createObjectURL(new Blob([await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12))],{type:d.type}));
   if(win)win.location=url;else if(a.dataset.act==="view")location.href=url;else{const dl=document.createElement("a");dl.href=url;dl.download=d.name;document.body.appendChild(dl);dl.click();dl.remove();}
   a.textContent=old;}catch(err){if(win)win.close();a.textContent=old;alert(TXT[L].docfail);}});
-$("lang").addEventListener("click",()=>{L=L==="zh"?"en":"zh";paint();});paint();
+$("lang").hidden=!ZH;$("lang").addEventListener("click",()=>{L=L==="zh"?"en":"zh";paint();});paint();
 </script></body></html>
